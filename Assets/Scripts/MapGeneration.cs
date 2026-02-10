@@ -1,3 +1,4 @@
+using DG.Tweening;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -23,7 +24,7 @@ public class MapGeneration : MonoBehaviour
 
     void Start()
     {
-        cameraMoving = true;
+        MoveCamera();
         transform.position = transform.position - (playerSpawn.localPosition);
         levelGenerating = true;
 
@@ -40,11 +41,7 @@ public class MapGeneration : MonoBehaviour
 
     void Update()
     {
-        if (cameraMoving)
-        {
-            MoveCamera();
-        }
-        else if (movingBlocks.Count != 0)
+        if (!cameraMoving && movingBlocks.Count != 0)
         {
             if (levelGenerating)
                 BlocksFalling();
@@ -56,14 +53,14 @@ public class MapGeneration : MonoBehaviour
 
     private void MoveCamera()
     {
-        Transform cam = Camera.main.transform;
-        cam.position = Vector3.MoveTowards(cam.position, cameraPosition.position, cameraMoveSpeed * Time.deltaTime);
+        cameraMoving = true;
+        Camera.main.transform.DOMove(cameraPosition.position, cameraMoveSpeed).SetEase(Ease.InOutSine).OnComplete(CameraFinishMoving);
+    }
 
-        if (cam.position.x == cameraPosition.position.x && cam.position.z == cameraPosition.position.z)
-        {
-            cameraMoving = false;
-            StartCoroutine(PrepareBlocks());
-        }
+    private void CameraFinishMoving()
+    {
+        cameraMoving = false;
+        StartCoroutine(PrepareBlocks());
     }
 
 
